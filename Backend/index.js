@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import chatbotRoutes from './routes/chatbot.route.js';
 import cors from 'cors';
+import authRoutes from './routes/auth.route.js';
 
 
 const app = express();
@@ -25,6 +26,7 @@ mongoose.connect(process.env.MONGO_URI)
 
 // Define Routes
 app.use('/api/chatbot', chatbotRoutes);
+app.use('/api/auth', authRoutes);
 
 
 app.listen(port, () => {

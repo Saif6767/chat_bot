@@ -1,29 +1,34 @@
 import React, { useEffect, useRef, useState } from 'react'
-import axios from 'axios'
 import { FaUserCircle } from 'react-icons/fa'
+import { apiClient } from '../lib/api'
 
-const Bot = () => {
-  const [messages, setMessages] = React.useState([]);
-  const [input, setInput] = React.useState("");
-  const [loading, setLoading] = React.useState(false);
-  const messagesEndRef=useRef(null)
+const Bot = ({ token, onLogout }) => {
+  const [messages, setMessages] = useState([])
+  const [input, setInput] = useState("")
+  const [loading, setLoading] = useState(false)
+  const messagesEndRef = useRef(null)
 
   const handleSendMessage = async () => {
-    setLoading(true);
-    if (!input.trim()) return;
+    if (!input.trim()) return
+    setLoading(true)
     try {
-      const res = await axios.post("http://localhost:4000/api/chatbot/message", {
-        text: input
+      const res = await apiClient.post('/chatbot/message', { text: input }, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined
       })
       if (res.status === 200) {
-        setMessages([...messages, { text: res.data.userMessage, sender: 'user' }, { text: res.data.botMessage, sender: 'bot' }]);
+        setMessages((prev) => [...prev, { text: res.data.userMessage, sender: 'user' }, { text: res.data.botMessage, sender: 'bot' }])
       }
     } catch (error) {
       console.error("Error sending message:", error);
     }
-    setInput("");
-    setLoading(false);
+    setInput("")
+    setLoading(false)
   }
+
+  useEffect(() => {
+    // Auto-scroll to latest message
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages, loading])
   const handleKeyPress = (e) => {
     if (e.key === 'Enter') handleSendMessage()
   }
@@ -34,7 +39,17 @@ const Bot = () => {
       <header className="fixed top-0 left-0 w-full border-b border-gray-800 bg-[#0d0d0d] z-10">
         <div className=" container mx-auto flex justify-between items-center px-6 py-4">
           <h1 className="text-lg font-bold">Bot</h1>
-          <FaUserCircle size={30} className="cursor-pointer" />
+          <div className="flex items-center gap-3">
+            <FaUserCircle size={30} className="cursor-pointer" />
+            {onLogout && (
+              <button
+                onClick={onLogout}
+                className="rounded-full bg-gray-800 px-4 py-1 text-sm text-white transition hover:bg-gray-700"
+              >
+                Logout
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
